@@ -196,7 +196,7 @@ export default function SubmissionReview({ cohort, submissionId }) {
 
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-secondary/40 px-4 py-2.5 text-xs text-muted-foreground">
             {selected.has_report === false
-              ? <span className="text-foreground">只登记了选题（{selected.direction}），还没有上传报告</span>
+              ? <span className="text-foreground">只登记了选题（{selected.direction}{selected.registered_by_admin && '，由管理员代为登记'}），还没有上传报告</span>
               : <><span className="break-all font-mono text-foreground">{selected.final_name}</span><span>{formatFileSize(selected.size)}</span></>}
             <span>{formatBeijingTime(selected.created_at)}</span>
             {selected.attachment_name

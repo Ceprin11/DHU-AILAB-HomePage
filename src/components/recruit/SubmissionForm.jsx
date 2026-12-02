@@ -179,7 +179,7 @@ export default function SubmissionForm({ cohort, applicant = null, preview = fal
       <div role="group" aria-labelledby="submit-contact-title" className="min-w-0 space-y-3 rounded-xl border border-border/75 bg-card/60 px-4 py-5 sm:px-5">
         <div>
           <p id="submit-contact-title" className="text-sm font-medium text-foreground">联系方式<span className="ml-0.5 text-destructive" aria-hidden="true">*</span><span className="ml-1.5 text-xs font-normal text-muted-foreground">三项至少填一项</span></p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">方便实验室联系你，仅实验室管理员可见。{mine.submissions.length > 0 && '已按你上一次提交的内容填好，可以修改。'}</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">方便实验室联系你，仅实验室管理员可见。{mine.submissions[0] && (mine.submissions[0].qq || mine.submissions[0].wechat || mine.submissions[0].email) && '已按你上一次提交的内容填好，可以修改。'}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="QQ" required={false} htmlFor="submit-qq"><Input id="submit-qq" value={form.qq} onChange={update('qq')} maxLength={12} inputMode="numeric" autoComplete="off" /></Field>
@@ -250,7 +250,7 @@ function MySubmissions({ submissions }) {
             <FileText size={16} strokeWidth={1.8} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               {item.has_report === false
-                ? <p className="text-xs text-foreground">登记选题：{item.direction}（未上传报告）</p>
+                ? <p className="text-xs text-foreground">登记选题：{item.direction}（{item.registered_by_admin ? '管理员代为登记，' : ''}未上传报告）</p>
                 : <p className="break-all font-mono text-xs text-foreground">{item.final_name}</p>}
               {item.attachment_name && <p className="mt-0.5 break-all font-mono text-xs text-foreground">{item.attachment_name}</p>}
               <p className="mt-0.5 text-xs text-muted-foreground">{formatBeijingTime(item.created_at)}{item.has_report !== false && ` · ${formatFileSize(item.size)}`}{index === 0 && ' · 最新'}</p>

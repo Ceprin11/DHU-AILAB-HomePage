@@ -368,6 +368,9 @@ export const api = {
     applicants() {
       return request('/api/admin/recruit/applicants');
     },
+    registerChoice(cohort, applicantId, direction) {
+      return request(`/api/admin/recruit/${encodeURIComponent(cohort)}/choices`, { method: 'POST', body: JSON.stringify({ applicant_id: applicantId, direction }) });
+    },
     resetApplicantPassword(id) {
       return request(`/api/admin/recruit/applicants/${encodeURIComponent(id)}/reset-password`, { method: 'POST' });
     },

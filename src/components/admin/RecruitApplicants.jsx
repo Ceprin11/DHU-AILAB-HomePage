@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Copy, KeyRound, Loader2, Search, Trash2 } from 'lucide-react';
+import { Check, Copy, KeyRound, ListChecks, Loader2, Search, Trash2 } from 'lucide-react';
 import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatBeijingTime } from '@/lib/recruit';
 
 // Accounts that applicants registered on the submit page. They are not members and can only fill in the application.
@@ -13,12 +14,20 @@ export default function RecruitApplicants() {
   const [busyId, setBusyId] = useState('');
   const [reset, setReset] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [cohort, setCohort] = useState(null);
+  // The row whose paper is being registered, and the paper picked so far.
+  const [choice, setChoice] = useState({ id: '', direction: '' });
 
   const load = useCallback(() => api.recruitAdmin.applicants()
     .then((result) => { setApplicants(result); setError(''); })
     .catch((requestError) => setError(requestError.message || '加载失败')), []);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    api.recruitAdmin.cohorts()
+      .then((cohorts) => setCohort(cohorts.find((item) => item.status === 'current' && item.directions?.length) || null))
+      .catch(() => {});
+  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -51,6 +60,20 @@ export default function RecruitApplicants() {
       await load();
     } catch (requestError) {
       window.alert(requestError.message || '删除失败');
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const registerChoice = async (item) => {
+    if (!window.confirm(`替「${item.name}（${item.student_id}）」登记「${cohort.label}」的选题为「${choice.direction}」？\n\n论文锁定后，这位同学只能提交这一篇。登记错了，可以在“收到的提交”里删除这条记录。`)) return;
+    setBusyId(item.id);
+    try {
+      await api.recruitAdmin.registerChoice(cohort.id, item.id, choice.direction);
+      setChoice({ id: '', direction: '' });
+      await load();
+    } catch (requestError) {
+      window.alert(requestError.message || '登记失败');
     } finally {
       setBusyId('');
     }
@@ -105,11 +128,26 @@ export default function RecruitApplicants() {
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1">
+                  {cohort && item.submission_count === 0 && (
+                    <Button type="button" variant="outline" size="sm" className="gap-1.5" disabled={busyId === item.id} aria-expanded={choice.id === item.id} onClick={() => setChoice(choice.id === item.id ? { id: '', direction: '' } : { id: item.id, direction: '' })}>
+                      <ListChecks size={14} aria-hidden="true" /> 登记选题
+                    </Button>
+                  )}
                   <Button type="button" variant="outline" size="sm" className="gap-1.5" disabled={busyId === item.id} onClick={() => resetPassword(item)}>
                     {busyId === item.id ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <KeyRound size={14} aria-hidden="true" />} 重置密码
                   </Button>
                   <Button type="button" variant="ghost" size="icon" className="text-destructive hover:text-destructive" disabled={busyId === item.id} onClick={() => remove(item)} aria-label={`删除 ${item.name} 的报名账号`}><Trash2 size={15} aria-hidden="true" /></Button>
                 </div>
+                {cohort && choice.id === item.id && (
+                  <div className="flex w-full flex-wrap items-center gap-2 border-t border-border/75 pt-3">
+                    <Select value={choice.direction} onValueChange={(direction) => setChoice({ id: item.id, direction })}>
+                      <SelectTrigger aria-label="选择论文" className="h-9 w-48"><SelectValue placeholder="选择论文" /></SelectTrigger>
+                      <SelectContent>{cohort.directions.map((direction) => <SelectItem key={direction} value={direction}>{direction}</SelectItem>)}</SelectContent>
+                    </Select>
+                    <Button type="button" size="sm" disabled={!choice.direction || busyId === item.id} onClick={() => registerChoice(item)}>确认登记</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setChoice({ id: '', direction: '' })}>取消</Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

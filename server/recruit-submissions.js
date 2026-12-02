@@ -196,7 +196,7 @@ export const createSubmissionStore = (dataDirectory, { minFreeBytes = MIN_FREE_D
     // `attachment` is optional: the code-and-results zip, already on disk, moved into place here.
     // Before the paper choice locks, a student may submit without a report: that records which paper they chose.
     // `reportRequired` is false only then. A code-and-results zip always comes together with a report.
-    async add({ cohort, fields, file = null, attachment = null, applicantId = '', lockDirection = false, reportRequired = true }) {
+    async add({ cohort, fields, file = null, attachment = null, applicantId = '', lockDirection = false, reportRequired = true, registeredByAdmin = false }) {
       if (!file) {
         if (reportRequired) throw createError('请选择要提交的报告文件');
         if (attachment) throw createError('上传代码与结果压缩包时，请同时上传报告');
@@ -210,6 +210,8 @@ export const createSubmissionStore = (dataDirectory, { minFreeBytes = MIN_FREE_D
           throw createError('本期提交数量已达上限，请联系实验室', 429);
         }
         const own = records.filter((record) => record.cohort === cohort && sameStudent(record.student_id, fields.student_id));
+        // An administrator only fills in a missing paper choice, never one the student already made.
+        if (registeredByAdmin && own.length) throw createError('这位同学在本期已经有提交，不能代为登记选题', 409);
         if (own.length >= MAX_SUBMISSIONS_PER_STUDENT) {
           throw createError(`你在本期已经提交了 ${MAX_SUBMISSIONS_PER_STUDENT} 次，达到上限，如需继续提交请联系实验室`, 429);
         }
@@ -240,6 +242,7 @@ export const createSubmissionStore = (dataDirectory, { minFreeBytes = MIN_FREE_D
           id,
           cohort,
           ...(applicantId ? { applicant_id: applicantId } : {}),
+          ...(registeredByAdmin ? { registered_by_admin: true } : {}),
           ...fields,
           version,
           final_name: finalName,
@@ -266,6 +269,14 @@ export const createSubmissionStore = (dataDirectory, { minFreeBytes = MIN_FREE_D
       });
     },
 
+    // For a student who forgot to choose before the lock: an administrator records the paper on their behalf.
+    // No file and no contact details; the student adds both when submitting the report.
+    async registerChoice({ cohort, applicant, direction }) {
+      const { id: applicantId, name, student_id: studentId, grade, major } = applicant;
+      const fields = { name, student_id: studentId, grade, major, direction, qq: '', wechat: '', email: '', note: '' };
+      return this.add({ cohort, fields, applicantId, reportRequired: false, registeredByAdmin: true });
+    },
+
     renameCohort(cohort, nextCohort) {
       return enqueue(async () => {
         const records = await readIndex();
@@ -283,8 +294,8 @@ export const createSubmissionStore = (dataDirectory, { minFreeBytes = MIN_FREE_D
         .filter((record) => record.cohort === cohort && applicantId && record.applicant_id === applicantId)
         .reverse() // records are stored oldest first; reversing makes same-millisecond ties come out newest first
         .sort((a, b) => b.created_at.localeCompare(a.created_at))
-        .map(({ id, direction, version, final_name: finalName, size, stored_name: storedName, attachment_name: attachmentName = '', attachment_size: attachmentSize = 0, created_at: createdAt, qq = '', wechat = '', email = '' }) => ({
-          id, direction, version, final_name: finalName, size, has_report: Boolean(storedName), attachment_name: attachmentName, attachment_size: attachmentSize, created_at: createdAt, qq, wechat, email,
+        .map(({ id, direction, version, final_name: finalName, size, stored_name: storedName, registered_by_admin: registeredByAdmin = false, attachment_name: attachmentName = '', attachment_size: attachmentSize = 0, created_at: createdAt, qq = '', wechat = '', email = '' }) => ({
+          id, direction, version, final_name: finalName, size, has_report: Boolean(storedName), registered_by_admin: registeredByAdmin, attachment_name: attachmentName, attachment_size: attachmentSize, created_at: createdAt, qq, wechat, email,
         }));
     },
 

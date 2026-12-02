@@ -1106,6 +1106,19 @@ app.get('/api/admin/recruit/applicants', requireAdmin, async (_req, res, next) =
   }
 });
 
+// Records the paper of a student who forgot to choose one; refused when the student already submitted something.
+app.post('/api/admin/recruit/:cohort/choices', requireAdmin, requireOpenCohort, async (req, res, next) => {
+  try {
+    const { applicant_id: applicantId, direction } = req.body || {};
+    const applicant = await applicantStore.getById(String(applicantId || ''));
+    if (!applicant) return res.status(404).json({ message: '没有找到这个报名账号' });
+    if (!req.cohort.submission.directions.includes(direction)) return res.status(400).json({ message: '论文不在可选范围内' });
+    res.status(201).json(await submissionStore.registerChoice({ cohort: req.cohort.id, applicant, direction }));
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.post('/api/admin/recruit/applicants/:id/reset-password', requireAdmin, async (req, res, next) => {
   try {
     const { applicant, password } = await applicantStore.resetPassword(req.params.id);
