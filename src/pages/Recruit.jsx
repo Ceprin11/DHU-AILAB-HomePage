@@ -6,6 +6,8 @@ import { ContentLoading, EmptyState } from '@/components/ContentState';
 import RecruitDocs, { recruitPath } from '@/components/recruit/RecruitDocs';
 import { recruitSectionPath } from '@/lib/recruit';
 import ApplicantGate from '@/components/recruit/ApplicantGate';
+import AbstractForm from '@/components/recruit/AbstractForm';
+import AbstractReview from '@/components/recruit/AbstractReview';
 import SubmissionForm from '@/components/recruit/SubmissionForm';
 import SubmissionTimes from '@/components/recruit/SubmissionTimes';
 import SubmissionReview from '@/components/recruit/SubmissionReview';
@@ -28,7 +30,7 @@ const pickDefaultCohort = (cohorts) => (
   || cohorts[0]
 );
 
-const viewOf = (slug) => (slug === 'submit' || slug === 'submissions' ? slug : 'docs');
+const viewOf = (slug) => (['submit', 'submissions', 'abstract', 'abstracts'].includes(slug) ? slug : 'docs');
 
 function StatusBadge({ status }) {
   return <span className={cn('rounded-md px-2 py-0.5 text-xs font-semibold', STATUS_STYLES[status] || STATUS_STYLES.archived)}>{STATUS_LABELS[status] || STATUS_LABELS.archived}</span>;
@@ -70,6 +72,8 @@ function SectionTabs({ cohortId, view, hasSubmit, signedIn, preview }) {
   const tabs = [
     { view: 'docs', label: '文档', to: recruitPath(cohortId, undefined, { preview }) },
     ...(hasSubmit ? [{ view: 'submit', label: '提交', to: recruitSectionPath(cohortId, 'submit', { preview }) }] : []),
+    ...(cohortId === '2026-fall' ? [{ view: 'abstract', label: '摘要提交', to: recruitSectionPath(cohortId, 'abstract', { preview }) }] : []),
+    ...(cohortId === '2026-fall' && signedIn && !preview ? [{ view: 'abstracts', label: '收到的摘要', to: recruitSectionPath(cohortId, 'abstracts') }] : []),
     ...(signedIn && !preview ? [{ view: 'submissions', label: '收到的提交', to: recruitSectionPath(cohortId, 'submissions') }] : []),
   ];
   if (tabs.length < 2) return null;
@@ -162,6 +166,17 @@ export default function Recruit() {
           ) : <SubmissionForm cohort={cohort} preview={preview} />}
         </div>
       )}
+      {view === 'abstract' && cohort.id === '2026-fall' && (
+        <div className="mx-auto mt-8 w-full max-w-2xl">
+          <h1 className="font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-4xl">摘要提交</h1>
+          <p className="mb-8 mt-3 text-sm leading-6 text-muted-foreground">登录报名账号后输入论文摘要，最多500字符。截止前可以多次提交，所有版本均会保留。</p>
+          <SubmissionTimes submission={{ deadline: '2026-12-08T23:59:00+08:00' }} />
+          <ApplicantGate grades={cohort.submission.grades} preview={preview}>
+            {applicant => <AbstractForm key={`${cohort.id}:${applicant.id}`} cohort={cohort} preview={preview} />}
+          </ApplicantGate>
+        </div>
+      )}
+      {view === 'abstracts' && cohort.id === '2026-fall' && user && !preview && <AbstractReview key={cohort.id} cohort={cohort} />}
       {view === 'submissions' && !preview && <SubmissionReview key={cohort.id} cohort={cohort} submissionId={submissionId} />}
     </Shell>
   );

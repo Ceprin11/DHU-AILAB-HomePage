@@ -344,6 +344,11 @@ export const api = {
     },
   },
   // Accounts for applicants: separate from member accounts, only good for filling in the application.
+  abstracts: {
+    mine(cohort) { return request(`/api/recruit/${encodeURIComponent(cohort)}/my-abstracts`); },
+    submit(cohort, abstract) { return request(`/api/recruit/${encodeURIComponent(cohort)}/abstracts`, { method: 'POST', body: JSON.stringify({ abstract }) }); },
+    list(cohort) { return request(`/api/recruit/${encodeURIComponent(cohort)}/abstracts`); },
+  },
   applicant: {
     mySubmissions(cohort) {
       return request(`/api/recruit/${encodeURIComponent(cohort)}/my-submissions`);
