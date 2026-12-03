@@ -19,6 +19,7 @@ import { checkMemberAccountChange, checkMemberDeletion, isEffectiveAdmin } from 
 import { applyHomeSelectionPolicy } from './album-permissions.js';
 import { CONTRIBUTION_ENTITY_NAMES, normalizeContentContribution } from './content-contribution.js';
 import { ASSET_MAX_BYTES, createDocsStore, isInlineAsset, seedContentDirectory } from './docs-store.js';
+import { createAbstractStore, abstractOpen, ABSTRACT_COHORT } from './recruit-abstracts.js';
 import { createApplicantStore, normalizeApplicantProfile, validatePassword } from './applicant-store.js';
 import { createChunkedUploads, MAX_CHUNK_BYTES } from './chunked-uploads.js';
 import { ATTACHMENT_MAX_FILE_BYTES, createSubmissionStore, MARKUP_EXTENSIONS, normalizeSubmissionFields, SUBMISSION_MAX_FILE_BYTES } from './recruit-submissions.js';
@@ -73,6 +74,7 @@ if (await seedContentDirectory(recruitSeedDirectory, recruitContentDirectory)) c
 const docsStore = createDocsStore(recruitContentDirectory);
 const applicantStore = createApplicantStore(dataDirectory);
 const submissionStore = createSubmissionStore(dataDirectory);
+const abstractStore = createAbstractStore(dataDirectory);
 const app = express();
 const httpServer = createHttpServer(app);
 // Node cuts off any request body after 5 minutes by default; a 130MB submission on a slow network needs longer.
@@ -867,6 +869,24 @@ app.get('/api/recruit/:cohort/my-submissions', requireApplicant, async (req, res
   }
 });
 
+// Abstracts use the existing applicant session, but never change the report or paper choice.
+app.get('/api/recruit/:cohort/my-abstracts', requireApplicant, async (req, res, next) => {
+  try {
+    const cohort = await docsStore.getCohort(req.params.cohort);
+    if (!cohort || cohort.id !== ABSTRACT_COHORT) return res.status(404).json({ message: '没有找到摘要提交批次' });
+    const direction = await submissionStore.lockedDirection(cohort.id, req.applicant.student_id);
+    res.json({ records: await abstractStore.list(cohort.id, req.applicant.id), direction, open: abstractOpen(cohort) });
+  } catch (error) { next(error); }
+});
+app.get('/api/recruit/:cohort/abstracts', requireAuth, async (req, res, next) => {
+  try {
+    const cohort = await docsStore.getCohort(req.params.cohort);
+    if (!cohort || cohort.id !== ABSTRACT_COHORT) return res.status(404).json({ message: '没有找到摘要提交批次' });
+    const records = await abstractStore.list(cohort.id);
+    res.json(await Promise.all(records.map(async record => ({ ...record, direction: await submissionStore.lockedDirection(cohort.id, record.student_id) }))));
+  } catch (error) { next(error); }
+});
+
 app.post('/api/recruit/password', requireApplicant, async (req, res, next) => {
   try {
     const applicant = await applicantStore.changePassword(req.applicant.id, req.body?.current_password, req.body?.new_password);
@@ -894,6 +914,14 @@ const limitSubmissions = (req, res, next) => {
   holdSlot(submissionAttempts, clientKey, now, res);
   next();
 };
+
+app.post('/api/recruit/:cohort/abstracts', requireApplicant, async (req, res, next) => {
+  try {
+    const cohort = await docsStore.getCohort(req.params.cohort);
+    if (!abstractOpen(cohort)) return res.status(403).json({ message: '摘要提交已关闭' });
+    res.status(201).json(await abstractStore.add(cohort, req.applicant, req.body?.abstract));
+  } catch (error) { next(error); }
+});
 
 const requireOpenCohort = async (req, res, next) => {
   try {
