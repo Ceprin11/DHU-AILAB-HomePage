@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
-import { BookOpen, ChevronDown, ChevronRight, CircleHelp, Images, KeyRound, LogOut, Menu, Settings, Trophy, UserRound, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronRight, CircleHelp, DoorOpen, ExternalLink, Images, KeyRound, LogOut, Menu, Settings, Trophy, UserRound, X } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { cn } from '@/lib/utils';
 import { useSiteText } from '@/lib/siteText';
@@ -15,24 +15,34 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-function AccountMenuLink({ to, icon: Icon, title, description, onClick }) {
+// The lab's door system lives on the school's site and has its own login; the entry is only shown to signed-in members.
+const DOOR_URL = 'https://eciclab.dhu.edu.cn/login/?next=%2Fdoor%2F';
+
+// `href` opens an outside site in a new tab; `to` is a page of this site.
+const LinkOrAnchor = ({ to, href, ...props }) => (href
+  ? <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
+  : <Link to={to} {...props} />);
+
+function AccountMenuLink({ to, href, icon: Icon, title, description, onClick }) {
+  const Arrow = href ? ExternalLink : ChevronRight;
   return (
     <DropdownMenuItem asChild className="h-auto cursor-pointer rounded-xl p-0 focus:bg-accent/70">
-      <Link to={to} onClick={onClick} className="group flex w-full items-center gap-3 px-2.5 py-2.5">
+      <LinkOrAnchor to={to} href={href} onClick={onClick} className="group flex w-full items-center gap-3 px-2.5 py-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><Icon size={16} strokeWidth={1.8} /></span>
         <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{title}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{description}</span></span>
-        <ChevronRight size={15} className="text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-      </Link>
+        <Arrow size={15} className="text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+      </LinkOrAnchor>
     </DropdownMenuItem>
   );
 }
 
-function MobileAccountLink({ to, icon: Icon, title, onClick }) {
+function MobileAccountLink({ to, href, icon: Icon, title, onClick }) {
+  const Arrow = href ? ExternalLink : ChevronRight;
   return (
-    <Link to={to} onClick={onClick} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+    <LinkOrAnchor to={to} href={href} onClick={onClick} className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-primary"><Icon size={15} /></span>
-      <span className="flex-1 font-medium">{title}</span><ChevronRight size={14} />
-    </Link>
+      <span className="flex-1 font-medium">{title}</span><Arrow size={14} />
+    </LinkOrAnchor>
   );
 }
 
@@ -111,6 +121,7 @@ export default function Navbar() {
                 <DropdownMenuLabel className="px-2.5 pb-1 pt-3 font-mono-date text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">账号</DropdownMenuLabel>
                 <AccountMenuLink to={accountLink} icon={user.role === 'admin' ? Settings : UserRound} title={accountLabel} description={user.role === 'admin' ? '管理网站内容与账号' : '维护个人资料与头像'} />
                 {user.role === 'admin' && user.is_member && <AccountMenuLink to="/member-center" icon={UserRound} title="个人中心" description="维护个人资料与头像" />}
+                <AccountMenuLink href={DOOR_URL} icon={DoorOpen} title="门禁" description="打开实验室门禁系统（学校网站，新窗口）" />
                 {user.is_super && <AccountMenuLink to="/member-password" icon={KeyRound} title="修改管理员密码" description={user.password_customized ? '更换超级管理员的登录密码' : '还在用服务器配置里的初始密码，请尽快修改'} />}
                 <DropdownMenuSeparator className="my-2" />
                 <DropdownMenuLabel className="px-2.5 pb-1 pt-1 font-mono-date text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">内容管理</DropdownMenuLabel>
@@ -178,6 +189,7 @@ export default function Navbar() {
                   <p className="px-2 pb-1 font-mono-date text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">账号</p>
                   <MobileAccountLink to={accountLink} icon={user.role === 'admin' ? Settings : UserRound} title={accountLabel} onClick={() => setOpen(false)} />
                   {user.role === 'admin' && user.is_member && <MobileAccountLink to="/member-center" icon={UserRound} title="个人中心" onClick={() => setOpen(false)} />}
+                  <MobileAccountLink href={DOOR_URL} icon={DoorOpen} title="门禁" onClick={() => setOpen(false)} />
                   {user.is_super && <MobileAccountLink to="/member-password" icon={KeyRound} title="修改管理员密码" onClick={() => setOpen(false)} />}
                   <div className="my-2 h-px bg-border" />
                   <p className="px-2 pb-1 font-mono-date text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">内容管理</p>
