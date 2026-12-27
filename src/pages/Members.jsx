@@ -295,7 +295,7 @@ export default function Members() {
 
   return (
     <div className="page-shell page-section">
-      <SectionHeading eyebrow={text('members_eyebrow')} title={text('members_title')} description={text('members_description')} />
+      <SectionHeading eyebrow={text('members_eyebrow')} title={text('members_title')} />
 
       {loading ? (
         <ContentLoading variant="grid" count={4} className="lg:grid-cols-4" />

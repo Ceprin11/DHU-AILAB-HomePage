@@ -35,7 +35,7 @@ export default function Videos() {
 
   return (
     <div className="page-shell page-section">
-      <SectionHeading eyebrow={text('videos_eyebrow')} title={text('videos_title')} description={text('videos_description')} />
+      <SectionHeading eyebrow={text('videos_eyebrow')} title={text('videos_title')} />
 
       {loading ? (
         <ContentLoading variant="grid" />

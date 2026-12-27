@@ -28,7 +28,7 @@ export default function Resources() {
 
   return (
     <div className="page-shell page-section">
-      <SectionHeading eyebrow={text('resources_eyebrow')} title={text('resources_title')} description={text('resources_description')} />
+      <SectionHeading eyebrow={text('resources_eyebrow')} title={text('resources_title')} />
       {loading ? <ContentLoading /> : (
         <>
           {categories.length > 1 && (

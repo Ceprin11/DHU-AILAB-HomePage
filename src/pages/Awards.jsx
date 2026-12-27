@@ -125,7 +125,7 @@ export default function Awards() {
 
   return (
     <div className="page-shell page-section max-w-6xl">
-      <SectionHeading eyebrow={text('awards_eyebrow')} title={text('awards_title')} description={text('awards_description')} />
+      <SectionHeading eyebrow={text('awards_eyebrow')} title={text('awards_title')} />
 
       {loading ? (
         <ContentLoading variant="grid" count={4} className="lg:grid-cols-2" />

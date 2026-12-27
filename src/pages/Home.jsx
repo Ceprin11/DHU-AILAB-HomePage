@@ -119,7 +119,6 @@ export default function Home() {
             <span className="font-mono-date text-xs uppercase tracking-[0.2em]">{text('home_explore_eyebrow')}</span>
           </div>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{text('home_explore_title')}</h2>
-          <p className="mt-4 text-base leading-7 text-muted-foreground">{text('home_explore_description')}</p>
         </div>
 
         <div className="mt-10 grid border-y border-border sm:grid-cols-2">
@@ -220,7 +219,6 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-7 px-5 py-14 sm:px-8 md:flex-row md:items-center">
           <div>
             <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{text('home_cta_title')}</h2>
-            <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">{text('home_cta_description')}</p>
           </div>
           <Link to="/join" className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-amber px-6 text-sm font-semibold text-amber-foreground shadow-[0_10px_30px_hsl(var(--amber)/0.2)] transition-transform hover:-translate-y-0.5 active:translate-y-0">
             {text('home_cta_button')} <ArrowRight size={17} />

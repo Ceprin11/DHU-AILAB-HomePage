@@ -82,7 +82,7 @@ export default function Gallery() {
   return (
     <div className="page-shell page-section max-w-7xl">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <SectionHeading eyebrow="AILAB Gallery" title="实验室相册" description="集中记录实验室活动、团队相聚与社团生活中的精彩瞬间。" />
+        <SectionHeading eyebrow="AILAB Gallery" title="实验室相册" />
         {canCreate && <Button onClick={openNew} className="self-start lg:mb-1"><Plus size={16} /> 创建相册</Button>}
       </div>
 

@@ -30,7 +30,7 @@ export default function Activities() {
 
   return (
     <div className="page-shell page-section max-w-6xl">
-      <SectionHeading eyebrow={text('activities_eyebrow')} title={text('activities_title')} description={text('activities_description')} />
+      <SectionHeading eyebrow={text('activities_eyebrow')} title={text('activities_title')} />
 
       {loading ? (
         <ContentLoading />
