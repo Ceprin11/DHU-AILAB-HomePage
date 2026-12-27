@@ -23,9 +23,9 @@ const emptyAward = () => ({ title: '', type: 'competition', recipient: '', date:
 
 const fieldClass = 'mt-1.5 h-10 bg-background';
 const pageContent = {
-  material: { eyebrow: 'Learning Resources', title: '学习资料上传', description: '分享优质教程、论文、数据集、课件或其他学习资源。提交后会直接显示在学习资料页面。' },
-  qa: { eyebrow: 'Q&A Contribution', title: '问答补充', description: '补充其他成员可能遇到的问题，并提供清晰、准确的参考答案。' },
-  award: { eyebrow: 'Achievement Contribution', title: '成果上传', description: '记录实验室成员取得的竞赛获奖和科研成果。' },
+  material: { eyebrow: 'Learning Resources', title: '学习资料上传', },
+  qa: { eyebrow: 'Q&A Contribution', title: '问答补充', },
+  award: { eyebrow: 'Achievement Contribution', title: '成果上传', },
 };
 const inferFileType = (filename = '') => {
   const extension = filename.toLowerCase().split('.').pop();
@@ -100,7 +100,7 @@ export default function Contribute({ type = 'material' }) {
 
   return (
     <div className="page-shell page-section max-w-5xl">
-      <SectionHeading eyebrow={pageContent[type]?.eyebrow} title={pageContent[type]?.title} description={pageContent[type]?.description} />
+      <SectionHeading eyebrow={pageContent[type]?.eyebrow} title={pageContent[type]?.title} />
 
         {type === 'material' && <div className="mt-10">
           <form onSubmit={(event) => { event.preventDefault(); submit('StudyMaterial', material, () => setMaterial(emptyMaterial()), '学习资料投稿成功'); }} className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-7">

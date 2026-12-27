@@ -28,7 +28,7 @@ export default function Notifications() {
 
   return (
     <div className="page-shell page-section max-w-5xl">
-      <SectionHeading eyebrow={text('notice_eyebrow')} title={text('notice_title')} description={text('notice_description')} />
+      <SectionHeading eyebrow={text('notice_eyebrow')} title={text('notice_title')} />
 
       {loading ? (
         <ContentLoading />

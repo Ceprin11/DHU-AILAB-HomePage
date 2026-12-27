@@ -24,7 +24,7 @@ export default function QAPage() {
 
   return (
     <div className="page-shell page-section max-w-3xl">
-      <SectionHeading eyebrow={text('qa_eyebrow')} title={text('qa_title')} description={text('qa_description')} />
+      <SectionHeading eyebrow={text('qa_eyebrow')} title={text('qa_title')} />
 
       {loading ? (
         <ContentLoading />

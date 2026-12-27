@@ -97,7 +97,7 @@ export default function Join() {
         </Tabs>
 
         <div className="mt-16 border-y border-border/75 bg-secondary/30 px-5 py-10 sm:px-8 sm:py-12">
-          <SectionHeading eyebrow={text('join_contact_eyebrow')} title={text('join_contact_title')} description={text('join_contact_description')} />
+          <SectionHeading eyebrow={text('join_contact_eyebrow')} title={text('join_contact_title')} />
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {contacts.length === 0 ? (
               <p className="text-sm text-muted-foreground">{text('join_no_contact')}</p>

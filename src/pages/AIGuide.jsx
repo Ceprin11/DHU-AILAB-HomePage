@@ -135,7 +135,6 @@ export default function AIGuide() {
         <div className="mx-auto flex max-w-5xl flex-col items-center px-5 py-20 text-center sm:px-8 sm:py-24">
           <p className="font-mono-date text-xs uppercase tracking-[0.22em] text-primary">{text('guide_eyebrow')}</p>
           <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{text('guide_title')}</h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{text('guide_subtitle')}</p>
           <a href="#guide-purpose" className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-primary/90 active:translate-y-0">
             {text('guide_start_button')} <ArrowRight size={16} />
           </a>
@@ -174,7 +173,6 @@ export default function AIGuide() {
         <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
           <div className="text-center">
             <h2 className="font-display text-3xl font-bold tracking-tight text-foreground">{text('guide_path_title')}</h2>
-            <p className="mt-3 text-sm text-muted-foreground">{text('guide_path_subtitle')}</p>
           </div>
           {loading ? (
             <ContentLoading variant="grid" count={2} className="mt-10 md:grid-cols-2" />
@@ -207,7 +205,6 @@ export default function AIGuide() {
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
           <div className="text-center">
             <h2 className="font-display text-3xl font-bold tracking-tight text-foreground">{text('guide_resources_title')}</h2>
-            <p className="mt-3 text-sm text-muted-foreground">{text('guide_resources_subtitle')}</p>
           </div>
           {loading ? (
             <ContentLoading variant="grid" count={6} className="mt-10 lg:grid-cols-3" />
@@ -264,7 +261,6 @@ export default function AIGuide() {
             )}
             <div className="mt-5 rounded-xl border border-border bg-secondary/30 p-6">
               <h3 className="font-display text-lg font-semibold text-foreground">{text('guide_next_title')}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{text('guide_next_description')}</p>
               <Link to="/join" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">{text('guide_next_button')} <ArrowRight size={14} /></Link>
             </div>
           </div>

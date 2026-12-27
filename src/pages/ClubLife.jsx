@@ -78,7 +78,7 @@ export default function ClubLife() {
 
   return (
     <div className="page-shell page-section">
-      <SectionHeading eyebrow={text('life_eyebrow')} title={text('life_title')} description={text('life_description')} />
+      <SectionHeading eyebrow={text('life_eyebrow')} title={text('life_title')} />
 
       {loading ? (
         <ContentLoading variant="grid" />
