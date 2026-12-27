@@ -47,10 +47,10 @@ export default function Home() {
   const hasHeroMediaColumn = heroPhotosLoading || heroPhotos.length > 0;
 
   const quickLinks = [
-    { to: '/members', label: text('home_team_card_title'), desc: text('home_team_card_desc'), icon: Users },
-    { to: '/awards', label: text('home_awards_card_title'), desc: text('home_awards_card_desc'), icon: Trophy },
-    { to: '/club-life', label: text('home_life_card_title'), desc: text('home_life_card_desc'), icon: Camera },
-    { to: '/resources', label: text('home_resources_card_title'), desc: text('home_resources_card_desc'), icon: BookOpen },
+    { to: '/members', label: text('home_team_card_title'), icon: Users },
+    { to: '/awards', label: text('home_awards_card_title'), icon: Trophy },
+    { to: '/club-life', label: text('home_life_card_title'), icon: Camera },
+    { to: '/resources', label: text('home_resources_card_title'), icon: BookOpen },
   ];
 
   const statItems = [
@@ -126,7 +126,7 @@ export default function Home() {
             <MotionItem key={item.to} index={index}>
               <Link
                 to={item.to}
-                className={`group flex min-h-40 items-start gap-5 py-7 transition-colors hover:bg-amber/10 active:bg-amber/20 sm:px-7 ${index < 2 ? 'border-b border-border' : ''} ${index % 2 === 0 ? 'sm:border-r sm:pl-0' : 'sm:pr-0'}`}
+                className={`group flex items-center gap-5 py-7 transition-colors hover:bg-amber/10 active:bg-amber/20 sm:px-7 ${index < 2 ? 'border-b border-border' : ''} ${index % 2 === 0 ? 'sm:border-r sm:pl-0' : 'sm:pr-0'}`}
               >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber/25 text-amber-foreground transition-transform group-hover:-translate-y-0.5">
                 <item.icon size={20} strokeWidth={1.8} />
@@ -136,7 +136,6 @@ export default function Home() {
                   <span className="font-display text-lg font-semibold text-foreground">{item.label}</span>
                   <ArrowUpRight size={18} className="shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-foreground" />
                 </span>
-                <span className="mt-2 block text-sm leading-6 text-muted-foreground">{item.desc}</span>
               </span>
               </Link>
             </MotionItem>
