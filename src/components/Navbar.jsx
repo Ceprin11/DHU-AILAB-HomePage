@@ -23,13 +23,13 @@ const LinkOrAnchor = ({ to, href, ...props }) => (href
   ? <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
   : <Link to={to} {...props} />);
 
-function AccountMenuLink({ to, href, icon: Icon, title, description, onClick }) {
+function AccountMenuLink({ to, href, icon: Icon, title, onClick }) {
   const Arrow = href ? ExternalLink : ChevronRight;
   return (
     <DropdownMenuItem asChild className="h-auto cursor-pointer rounded-xl p-0 focus:bg-accent/70">
       <LinkOrAnchor to={to} href={href} onClick={onClick} className="group flex w-full items-center gap-3 px-2.5 py-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><Icon size={16} strokeWidth={1.8} /></span>
-        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">{title}</span><span className="mt-0.5 block truncate text-xs text-muted-foreground">{description}</span></span>
+        <span className="min-w-0 flex-1 text-sm font-semibold text-foreground">{title}</span>
         <Arrow size={15} className="text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
       </LinkOrAnchor>
     </DropdownMenuItem>
@@ -119,16 +119,16 @@ export default function Navbar() {
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuLabel className="px-2.5 pb-1 pt-3 font-mono-date text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">账号</DropdownMenuLabel>
-                <AccountMenuLink to={accountLink} icon={user.role === 'admin' ? Settings : UserRound} title={accountLabel} description={user.role === 'admin' ? '管理网站内容与账号' : '维护个人资料与头像'} />
-                {user.role === 'admin' && user.is_member && <AccountMenuLink to="/member-center" icon={UserRound} title="个人中心" description="维护个人资料与头像" />}
-                <AccountMenuLink href={DOOR_URL} icon={DoorOpen} title="门禁" description="打开实验室门禁系统（学校网站，新窗口）" />
-                {user.is_super && <AccountMenuLink to="/member-password" icon={KeyRound} title="修改管理员密码" description={user.password_customized ? '更换超级管理员的登录密码' : '还在用服务器配置里的初始密码，请尽快修改'} />}
+                <AccountMenuLink to={accountLink} icon={user.role === 'admin' ? Settings : UserRound} title={accountLabel} />
+                {user.role === 'admin' && user.is_member && <AccountMenuLink to="/member-center" icon={UserRound} title="个人中心" />}
+                <AccountMenuLink href={DOOR_URL} icon={DoorOpen} title="门禁" />
+                {user.is_super && <AccountMenuLink to="/member-password" icon={KeyRound} title="修改管理员密码" />}
                 <DropdownMenuSeparator className="my-2" />
                 <DropdownMenuLabel className="px-2.5 pb-1 pt-1 font-mono-date text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">内容管理</DropdownMenuLabel>
-                <AccountMenuLink to="/gallery" icon={Images} title="相册管理" description={user.role === 'admin' ? '管理相册并选择主页照片' : '上传和整理公共相册'} />
-                <AccountMenuLink to="/contribute/material" icon={BookOpen} title="学习资料上传" description="分享教程、论文和学习资源" />
-                <AccountMenuLink to="/contribute/qa" icon={CircleHelp} title="问答补充" description="补充常见问题与参考答案" />
-                <AccountMenuLink to="/contribute/award" icon={Trophy} title="成果上传" description="记录竞赛与科研成果" />
+                <AccountMenuLink to="/gallery" icon={Images} title="相册管理" />
+                <AccountMenuLink to="/contribute/material" icon={BookOpen} title="学习资料上传" />
+                <AccountMenuLink to="/contribute/qa" icon={CircleHelp} title="问答补充" />
+                <AccountMenuLink to="/contribute/award" icon={Trophy} title="成果上传" />
                 <DropdownMenuSeparator className="my-2" />
                 <DropdownMenuItem onSelect={() => logout()} className="h-10 cursor-pointer rounded-xl px-3 text-destructive focus:bg-destructive/10 focus:text-destructive">
                   <LogOut /> <span className="font-medium">退出登录</span>
